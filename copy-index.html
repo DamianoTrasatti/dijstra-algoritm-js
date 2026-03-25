@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="it">
+
+<head>
+    <meta charset="UTF-8">
+    <title>App sistemi e reti 2 quadrimestre</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style/style.css">
+    <script src="script/algoritmo.js"></script>
+    <script src="script/script.js"></script>
+</head>
+
+<body>
+
+    <header>
+        <h1>App sistemi e reti 2 quadrimestre</h1>
+    </header>
+
+    <div class="container">
+
+        <div class="canvas-area">
+            <div class="toolbar">
+                <button class="btn" onclick="caricaGrafo5Nodi()">5 Nodi</button>
+                <button class="btn" onclick="caricaGrafo10Nodi()">10 Nodi</button>
+                <button class="btn">Grafo qualsiasi</button>
+                <button class="btn">Bellman-Ford</button>
+
+            </div>
+
+            <canvas id="canvas" width="700" height="400"></canvas>
+
+            <div class="canvas-hint">
+                <button class="btn-hint">Click</button><span> Aggiungi nodo</span>
+                <button class="btn-hint">Click su nodo</button><span> Elimina nodo</span>
+                <button class="btn-hint">Tasto destro ×2</button><span> Collega nodi</span>
+                <button class="btn-hint">Peso -1</button><span> Elimina arco</span>
+            </div>
+
+            <button class="btn btn-danger" onclick="resettaTutto()">🧹 Reset</button>
+        </div>
+
+        <div class="sidebar">
+
+            <div class="panel">
+                <div class="panel-title">Imposta nodi</div>
+
+                <div class="input-row">
+                    <div class="input-group">
+                        <label>Da</label>
+                        <input type="number" id="partenza" min="1" value="1">
+                    </div>
+                    <div class="input-group">
+                        <label>A</label>
+                        <input type="number" id="arrivo" min="1" value="4">
+                    </div>
+                </div>
+
+                <button class="btn btn-accent" onclick="avviaDijkstra()">▶ Calcola</button>
+            </div>
+
+            <div class="panel">
+                <div class="panel-title">Risultati</div>
+
+                <div class="risultato-box">
+                    <div class="risultato-label">Costo: </div>
+                    <div class="risultato-value" id="risultato_costo"></div>
+                </div>
+
+                <div class="risultato-box">
+                    <div class="risultato-label">Percorso: </div>
+                    <div class="risultato-value" id="risultato_precedenti_1"></div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById("canvas");
+        const cnt = canvas.getContext("2d");
+
+        // Salvare i dati
+        let nodoSelezionato = null;
+        let nodi = [];
+        let archi = [];
+
+        // Oggetto mouse creato per comodità per x e y
+        const mouse = {
+            x_mouse: undefined,
+            y_mouse: undefined,
+        }
+
+        // Aggiungo un nodo quando clicco su uno spazio vuoto e con il tasto sinistro del mouse. mentre invece lo elimino se con il tasto sinistro in un punto dove ce gia un altro nodo
+        canvas.addEventListener('click', function (evento) {
+            nodoSelezionato = null
+
+            mouse.x_mouse = evento.offsetX;
+            mouse.y_mouse = evento.offsetY;
+
+            let indice = cercaNodo(mouse.x_mouse, mouse.y_mouse);
+
+            if (indice < 0) {
+                // se abbiamo cliccato su uno spazio vuoto aggiungo il nodo
+                aggiungiNodoArray(mouse.x_mouse, mouse.y_mouse);
+                return
+            }
+            else {
+                // se abbiamo cliccato su un nodo
+                eliminaNodo(indice);
+            }
+        });
+
+        // Elimino un nodo quando clicco il tasto destro del mouse se sto cliccando su un nodo
+        canvas.addEventListener("contextmenu", function (evento) {
+            evento.preventDefault(); // blocca il menu del browser
+
+            let indiceNodo = cercaNodo(evento.offsetX, evento.offsetY);
+
+            if (nodoSelezionato == null && indiceNodo >= 0) {
+                // se il nodo non e selezionato vuol dire che questo è il primo
+                nodoSelezionato = indiceNodo;
+            } else {
+                // vuol dire che il primo nodo è gia stato selezionato quindi ora stiamo selzionando il secondo
+
+                // controllo che abbia cliccato su un nodo
+                if (indiceNodo < 0) {
+                    alert("Non è stato selezionato il nodo di arrivo dell'arco!");
+                    nodoSelezionato = null;
+                    return;
+                }
+
+                if (indiceNodo == nodoSelezionato) {
+                    alert("Impossibile creare un arco per lo stesso nodo!");
+                    indiceNodo = null;
+                    nodoSelezionato = null;
+                    return;
+                }
+
+                // se ha cliccato su un nodo
+                let peso = prompt("Inserisci il peso (inserisci -1 per eliminare l'arco):");
+                peso = Number(peso); // converte in numero
+
+                if (isNaN(peso) || peso < -1) {
+                    alert("Peso non valido deve essere un numero maggiore di 0 (inserisci -1 se desideri eliminarlo)!");
+                    return;
+                }
+
+                if (peso == -1) {
+                    eliminaArco(indiceNodo);
+                    alert("Arco eliminato!")
+                    return;
+                }
+
+                aggiungiArcoArray(indiceNodo, peso);
+                nodoSelezionato = null;
+                // disegnare l'arco con la freccia
+            }
+            // implementare funzione di cerca nodo
+            // se il nodo è stato trovato eliminarlo
+            // ristampare tutto
+        });
+
+
+    </script>
+
+</body>
+
+</html>
